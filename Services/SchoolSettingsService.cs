@@ -43,6 +43,21 @@ public static class SchoolSettingsService
         SaveValue(c, tx, "school.logo", info.LogoPath); tx.Commit();
     }
 
+    public static bool GetEnglish()
+    {
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open();
+        using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT [Value] FROM AppSettings WHERE [Key]='app.language'";
+        return string.Equals(cmd.ExecuteScalar()?.ToString(), "en", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static void SetEnglish(bool english)
+    {
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "INSERT INTO AppSettings([Key],[Value]) VALUES('app.language',$v) ON CONFLICT([Key]) DO UPDATE SET [Value]=excluded.[Value]";
+        cmd.Parameters.AddWithValue("$v", english ? "en" : "bn"); cmd.ExecuteNonQuery();
+    }
+
     private static void SaveValue(SqliteConnection c, SqliteTransaction tx, string key, string value)
     {
         using var cmd = c.CreateCommand(); cmd.Transaction = tx;
