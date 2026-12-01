@@ -14,6 +14,7 @@ public sealed class Student
     public string Gender { get; set; } = "";
     public string BloodGroup { get; set; } = "";
     public string DateOfBirth { get; set; } = "";
+    public string BirthOrNidType { get; set; } = "জন্ম নিবন্ধন";
     public string BirthOrNidNumber { get; set; } = "";
     public string FatherNameBn { get; set; } = "";
     public string FatherNameEn { get; set; } = "";
