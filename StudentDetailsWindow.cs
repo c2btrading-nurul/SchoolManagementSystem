@@ -29,7 +29,7 @@ public sealed class StudentDetailsWindow : Window
         Background = System.Windows.Media.Brushes.White;
 
         var root = new DockPanel { Margin = new Thickness(24) };
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
         var editButton = MakeButton(english ? "✎ Edit" : "✎ সংশোধন", () => { Close(); _edit(); });
         var exportButton = MakeButton(english ? "⬇ Download PDF" : "⬇ PDF ডাউনলোড", ExportPdf);
         var printButton = MakeButton(english ? "▣ A4 Admission Form" : "▣ A4 ভর্তি ফরম", PrintAdmissionForm);
