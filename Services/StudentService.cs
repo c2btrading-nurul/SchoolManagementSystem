@@ -1,4 +1,3 @@
-using System.IO;
 using ClosedXML.Excel;
 using Microsoft.Data.Sqlite;
 using SchoolManagementSystem.Data;
@@ -8,119 +7,74 @@ namespace SchoolManagementSystem.Services;
 
 public static class StudentService
 {
+    private const string SelectColumns = "Id,ClassName,Section,GroupName,Roll,Name,SchoolName,NameBn,NameEn,Gender,BloodGroup,DateOfBirth,BirthOrNidNumber,FatherNameBn,FatherNameEn,MotherNameBn,MotherNameEn,AddressBn,AddressEn,FatherMobile,MotherMobile,PreviousSchool,PreviousClass,PreviousResult,AdmissionDate,PhotoPath";
+
     public static int Count()
     {
-        using var c = new SqliteConnection(Database.ConnectionString);
-        c.Open();
-        using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT COUNT(*) FROM Students";
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open();
+        using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT COUNT(*) FROM Students WHERE IsArchived=0 AND IsDeleted=0";
         return Convert.ToInt32(cmd.ExecuteScalar());
     }
 
     public static List<Student> GetAll()
     {
         var list = new List<Student>();
-        using var c = new SqliteConnection(Database.ConnectionString);
-        c.Open();
-        using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT Id, ClassName, Section, GroupName, Roll, Name, SchoolName FROM Students ORDER BY ClassName, Section, CAST(Roll AS INTEGER), Roll";
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open();
+        using var cmd = c.CreateCommand(); cmd.CommandText = $"SELECT {SelectColumns} FROM Students WHERE IsArchived=0 AND IsDeleted=0 ORDER BY ClassName,Section,CAST(Roll AS INTEGER),Roll";
         using var r = cmd.ExecuteReader();
-        while (r.Read())
-            list.Add(new Student { Id=r.GetInt32(0), ClassName=r.GetString(1), Section=r.GetString(2),
-                GroupName=r.GetString(3), Roll=r.GetString(4), Name=r.GetString(5), SchoolName=r.GetString(6) });
+        while (r.Read()) list.Add(ReadStudent(r));
         return list;
     }
 
-    public static void Add(Student s)
+    public static Student? GetById(int id)
     {
-        using var c = new SqliteConnection(Database.ConnectionString);
-        c.Open();
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open();
+        using var cmd = c.CreateCommand(); cmd.CommandText = $"SELECT {SelectColumns} FROM Students WHERE Id=$id"; cmd.Parameters.AddWithValue("$id", id);
+        using var r = cmd.ExecuteReader(); return r.Read() ? ReadStudent(r) : null;
+    }
+
+    private static Student ReadStudent(SqliteDataReader r) => new()
+    {
+        Id=r.GetInt32(0), ClassName=r.GetString(1), Section=r.GetString(2), GroupName=r.GetString(3), Roll=r.GetString(4), Name=r.GetString(5), SchoolName=r.GetString(6),
+        NameBn=r.GetString(7), NameEn=r.GetString(8), Gender=r.GetString(9), BloodGroup=r.GetString(10), DateOfBirth=r.GetString(11), BirthOrNidNumber=r.GetString(12),
+        FatherNameBn=r.GetString(13), FatherNameEn=r.GetString(14), MotherNameBn=r.GetString(15), MotherNameEn=r.GetString(16), AddressBn=r.GetString(17), AddressEn=r.GetString(18),
+        FatherMobile=r.GetString(19), MotherMobile=r.GetString(20), PreviousSchool=r.GetString(21), PreviousClass=r.GetString(22), PreviousResult=r.GetString(23), AdmissionDate=r.GetString(24), PhotoPath=r.GetString(25)
+    };
+
+    public static void Save(Student s)
+    {
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = """
-        INSERT INTO Students(ClassName, Section, GroupName, Roll, Name, SchoolName)
-        VALUES($class,$section,$group,$roll,$name,$school)
-        """;
-        cmd.Parameters.AddWithValue("$class", s.ClassName);
-        cmd.Parameters.AddWithValue("$section", s.Section);
-        cmd.Parameters.AddWithValue("$group", s.GroupName);
-        cmd.Parameters.AddWithValue("$roll", s.Roll);
-        cmd.Parameters.AddWithValue("$name", s.Name);
-        cmd.Parameters.AddWithValue("$school", s.SchoolName);
+        cmd.CommandText = s.Id == 0 ? $"INSERT INTO Students(ClassName,Section,GroupName,Roll,Name,SchoolName,NameBn,NameEn,Gender,BloodGroup,DateOfBirth,BirthOrNidNumber,FatherNameBn,FatherNameEn,MotherNameBn,MotherNameEn,AddressBn,AddressEn,FatherMobile,MotherMobile,PreviousSchool,PreviousClass,PreviousResult,AdmissionDate,PhotoPath) VALUES($ClassName,$Section,$GroupName,$Roll,$Name,$SchoolName,$NameBn,$NameEn,$Gender,$BloodGroup,$DateOfBirth,$BirthOrNidNumber,$FatherNameBn,$FatherNameEn,$MotherNameBn,$MotherNameEn,$AddressBn,$AddressEn,$FatherMobile,$MotherMobile,$PreviousSchool,$PreviousClass,$PreviousResult,$AdmissionDate,$PhotoPath)" : "UPDATE Students SET ClassName=$ClassName,Section=$Section,GroupName=$GroupName,Roll=$Roll,Name=$Name,SchoolName=$SchoolName,NameBn=$NameBn,NameEn=$NameEn,Gender=$Gender,BloodGroup=$BloodGroup,DateOfBirth=$DateOfBirth,BirthOrNidNumber=$BirthOrNidNumber,FatherNameBn=$FatherNameBn,FatherNameEn=$FatherNameEn,MotherNameBn=$MotherNameBn,MotherNameEn=$MotherNameEn,AddressBn=$AddressBn,AddressEn=$AddressEn,FatherMobile=$FatherMobile,MotherMobile=$MotherMobile,PreviousSchool=$PreviousSchool,PreviousClass=$PreviousClass,PreviousResult=$PreviousResult,AdmissionDate=$AdmissionDate,PhotoPath=$PhotoPath WHERE Id=$Id";
+        void Add(string key, object value) => cmd.Parameters.AddWithValue("$"+key, value ?? "");
+        Add("ClassName",s.ClassName); Add("Section",s.Section); Add("GroupName",s.GroupName); Add("Roll",s.Roll); Add("Name",string.IsNullOrWhiteSpace(s.NameBn)?s.NameEn:s.NameBn); Add("SchoolName",s.SchoolName);
+        Add("NameBn",s.NameBn); Add("NameEn",s.NameEn); Add("Gender",s.Gender); Add("BloodGroup",s.BloodGroup); Add("DateOfBirth",s.DateOfBirth); Add("BirthOrNidNumber",s.BirthOrNidNumber);
+        Add("FatherNameBn",s.FatherNameBn); Add("FatherNameEn",s.FatherNameEn); Add("MotherNameBn",s.MotherNameBn); Add("MotherNameEn",s.MotherNameEn); Add("AddressBn",s.AddressBn); Add("AddressEn",s.AddressEn);
+        Add("FatherMobile",s.FatherMobile); Add("MotherMobile",s.MotherMobile); Add("PreviousSchool",s.PreviousSchool); Add("PreviousClass",s.PreviousClass); Add("PreviousResult",s.PreviousResult); Add("AdmissionDate",s.AdmissionDate); Add("PhotoPath",s.PhotoPath);
+        if (s.Id != 0) Add("Id",s.Id);
         cmd.ExecuteNonQuery();
     }
 
     public static int ImportExcel(string path)
     {
-        using var workbook = new XLWorkbook(path);
-        var ws = workbook.Worksheet(1);
+        using var workbook = new XLWorkbook(path); var ws = workbook.Worksheet(1);
         var headerRow = ws.FirstRowUsed()?.RowNumber() ?? throw new InvalidDataException("Excel ফাইলটি খালি।");
-        var headers = ws.Row(headerRow).CellsUsed().ToDictionary(
-            cell => cell.GetString().Trim().ToLowerInvariant(), cell => cell.Address.ColumnNumber);
-        int Find(params string[] names)
-        {
-            foreach (var n in names)
-                if (headers.TryGetValue(n.ToLowerInvariant(), out var col)) return col;
-            return 0;
-        }
-        var classCol = Find("class", "শ্রেণি", "শ্রেনি");
-        var rollCol = Find("roll", "রোল");
-        var nameCol = Find("name", "নাম");
-        var sectionCol = Find("section", "সেকশন");
-        var groupCol = Find("group", "গ্রুপ");
-        var schoolCol = Find("school", "school name", "বিদ্যালয়ের নাম", "বিদ্যালয়ের নাম");
-        if (classCol == 0 || rollCol == 0 || nameCol == 0)
-            throw new InvalidDataException("প্রয়োজনীয় কলাম পাওয়া যায়নি। Class, Roll, Name কলাম থাকতে হবে।");
-
-        int imported = 0;
-        using var c = new SqliteConnection(Database.ConnectionString);
-        c.Open();
-        using var tx = c.BeginTransaction();
-        for (int row = headerRow + 1; row <= (ws.LastRowUsed()?.RowNumber() ?? headerRow); row++)
-        {
-            var className = ws.Cell(row, classCol).GetFormattedString().Trim();
-            var roll = ws.Cell(row, rollCol).GetFormattedString().Trim();
-            var name = ws.Cell(row, nameCol).GetString().Trim();
-            if (className == "" && roll == "" && name == "") continue;
-            if (className == "" || roll == "" || name == "") continue;
-
-            using var cmd = c.CreateCommand();
-            cmd.Transaction = tx;
-            cmd.CommandText = """
-            INSERT INTO Students(ClassName, Section, GroupName, Roll, Name, SchoolName)
-            VALUES($class,$section,$group,$roll,$name,$school)
-            ON CONFLICT(ClassName, Section, Roll) DO UPDATE SET
-                GroupName=excluded.GroupName, Name=excluded.Name, SchoolName=excluded.SchoolName
-            """;
-            cmd.Parameters.AddWithValue("$class", className);
-            cmd.Parameters.AddWithValue("$section", sectionCol == 0 ? "" : ws.Cell(row, sectionCol).GetString().Trim());
-            cmd.Parameters.AddWithValue("$group", groupCol == 0 ? "" : ws.Cell(row, groupCol).GetString().Trim());
-            cmd.Parameters.AddWithValue("$roll", roll);
-            cmd.Parameters.AddWithValue("$name", name);
-            cmd.Parameters.AddWithValue("$school", schoolCol == 0 ? "" : ws.Cell(row, schoolCol).GetString().Trim());
-            imported += cmd.ExecuteNonQuery();
-        }
-        tx.Commit();
-        return imported;
+        var headers = ws.Row(headerRow).CellsUsed().ToDictionary(x=>x.GetString().Trim().ToLowerInvariant(),x=>x.Address.ColumnNumber);
+        int Find(params string[] names) { foreach(var n in names) if(headers.TryGetValue(n.ToLowerInvariant(),out var col)) return col; return 0; }
+        int classCol=Find("class","শ্রেণি","শ্রেনি"), rollCol=Find("roll","রোল"), nameCol=Find("name","নাম"), sectionCol=Find("section","সেকশন"), groupCol=Find("group","গ্রুপ"), nameEnCol=Find("name en","english name"), fatherCol=Find("father mobile"), motherCol=Find("mother mobile"), prevSchoolCol=Find("previous school"), prevClassCol=Find("previous class"), prevResultCol=Find("previous result");
+        if(classCol==0||rollCol==0||nameCol==0) throw new InvalidDataException("Class, Roll, Name কলাম থাকা আবশ্যক।");
+        int count=0; using var c=new SqliteConnection(Database.ConnectionString); c.Open(); using var tx=c.BeginTransaction();
+        for(int row=headerRow+1;row<=(ws.LastRowUsed()?.RowNumber()??headerRow);row++) {
+            string cl=ws.Cell(row,classCol).GetFormattedString().Trim(), roll=ws.Cell(row,rollCol).GetFormattedString().Trim(), name=ws.Cell(row,nameCol).GetString().Trim(); if(cl==""&&roll==""&&name=="") continue; if(cl==""||roll==""||name=="") continue;
+            using var cmd=c.CreateCommand(); cmd.Transaction=tx; cmd.CommandText="INSERT INTO Students(ClassName,Section,GroupName,Roll,Name,NameBn,NameEn,FatherMobile,MotherMobile,PreviousSchool,PreviousClass,PreviousResult) VALUES($c,$s,$g,$r,$n,$n,$en,$fm,$mm,$ps,$pc,$pr) ON CONFLICT(ClassName,Section,Roll) DO UPDATE SET Name=excluded.Name,NameBn=excluded.NameBn,NameEn=excluded.NameEn,GroupName=excluded.GroupName,FatherMobile=excluded.FatherMobile,MotherMobile=excluded.MotherMobile,PreviousSchool=excluded.PreviousSchool,PreviousClass=excluded.PreviousClass,PreviousResult=excluded.PreviousResult";
+            cmd.Parameters.AddWithValue("$c",cl); cmd.Parameters.AddWithValue("$s",sectionCol==0?"":ws.Cell(row,sectionCol).GetString().Trim()); cmd.Parameters.AddWithValue("$g",groupCol==0?"":ws.Cell(row,groupCol).GetString().Trim()); cmd.Parameters.AddWithValue("$r",roll); cmd.Parameters.AddWithValue("$n",name); cmd.Parameters.AddWithValue("$en",nameEnCol==0?"":ws.Cell(row,nameEnCol).GetString().Trim()); cmd.Parameters.AddWithValue("$fm",fatherCol==0?"":ws.Cell(row,fatherCol).GetString().Trim()); cmd.Parameters.AddWithValue("$mm",motherCol==0?"":ws.Cell(row,motherCol).GetString().Trim()); cmd.Parameters.AddWithValue("$ps",prevSchoolCol==0?"":ws.Cell(row,prevSchoolCol).GetString().Trim()); cmd.Parameters.AddWithValue("$pc",prevClassCol==0?"":ws.Cell(row,prevClassCol).GetString().Trim()); cmd.Parameters.AddWithValue("$pr",prevResultCol==0?"":ws.Cell(row,prevResultCol).GetString().Trim()); count+=cmd.ExecuteNonQuery();
+        } tx.Commit(); return count;
     }
 
     public static void CreateTemplate(string path)
     {
-        using var wb = new XLWorkbook();
-        var ws = wb.Worksheets.Add("Students");
-        string[] headers = ["Class", "Section", "Group", "Roll", "Name", "School Name"];
-        for (int i = 0; i < headers.Length; i++)
-        {
-            ws.Cell(1, i + 1).Value = headers[i];
-            ws.Cell(1, i + 1).Style.Font.Bold = true;
-            ws.Cell(1, i + 1).Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.LightBlue;
-        }
-        ws.Cell(2, 1).Value = "৬ষ্ঠ";
-        ws.Cell(2, 2).Value = "A";
-        ws.Cell(2, 3).Value = "";
-        ws.Cell(2, 4).Value = "1";
-        ws.Cell(2, 5).Value = "শিক্ষার্থীর নাম";
-        ws.Cell(2, 6).Value = "বিদ্যালয়ের নাম";
-        ws.Columns().AdjustToContents();
-        wb.SaveAs(path);
+        using var wb=new XLWorkbook(); var ws=wb.Worksheets.Add("Students"); string[] headers=["Class","Section","Group","Roll","Name","Name EN","Father Mobile","Mother Mobile","Previous School","Previous Class","Previous Result"];
+        for(int i=0;i<headers.Length;i++){ws.Cell(1,i+1).Value=headers[i];ws.Cell(1,i+1).Style.Font.Bold=true;ws.Cell(1,i+1).Style.Fill.BackgroundColor=XLColor.LightBlue;}
+        ws.Cell(2,1).Value="৬ষ্ঠ";ws.Cell(2,2).Value="A";ws.Cell(2,4).Value="1";ws.Cell(2,5).Value="শিক্ষার্থীর নাম";ws.Columns().AdjustToContents();wb.SaveAs(path);
     }
 }
