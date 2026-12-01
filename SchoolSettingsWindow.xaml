@@ -11,7 +11,7 @@
         <TextBlock Text="Address (English)"/><TextBox x:Name="AddressEnBox" AcceptsReturn="True" Height="62" TextWrapping="Wrap"/>
         <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="মোবাইল নম্বর"/><TextBox x:Name="MobileBox"/></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="ইমেইল"/><TextBox x:Name="EmailBox"/></StackPanel></Grid>
         <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="EIIN"/><TextBox x:Name="EiinBox"/></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="বিদ্যালয় কোড"/><TextBox x:Name="CodeBox"/></StackPanel></Grid>
-        <TextBlock Text="বিদ্যালয়ের লোগো"/><DockPanel><TextBox x:Name="LogoPathBox" IsReadOnly="True"/><Button Content="ছবি নির্বাচন" Click="BrowseLogo_Click"/></DockPanel>
+        <TextBlock Text="বিদ্যালয়ের লোগো"/><TextBox x:Name="LogoPathBox" IsReadOnly="True"/><Button Content="লোগো নির্বাচন" Click="BrowseLogo_Click" HorizontalAlignment="Left" Margin="0,6,0,8"/><Border Width="150" Height="130" BorderBrush="#CBD5E1" BorderThickness="1" Background="White" HorizontalAlignment="Left" Padding="5"><Image x:Name="LogoPreview" Stretch="Uniform"/></Border>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0"><Button Content="বাতিল" Click="Cancel_Click"/><Button Content="সংরক্ষণ" Click="Save_Click" Background="#2457A7" Foreground="White"/></StackPanel>
     </StackPanel></ScrollViewer>
 </Window>
