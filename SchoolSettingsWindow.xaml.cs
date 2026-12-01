@@ -37,4 +37,21 @@ public partial class SchoolSettingsWindow : Window
         MessageBox.Show("বিদ্যালয়ের তথ্য সংরক্ষণ হয়েছে।", "সম্পন্ন", MessageBoxButton.OK, MessageBoxImage.Information); DialogResult=true;
     }
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult=false;
+
+    private void CreateBackup_Click(object sender, RoutedEventArgs e)
+    {
+        var d = new SaveFileDialog { Filter = "School Backup (*.zip)|*.zip", FileName = "School_Backup_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".zip" };
+        if (d.ShowDialog() != true) return;
+        try { BackupService.Create(d.FileName); MessageBox.Show("ব্যাকআপ তৈরি হয়েছে।", "সম্পন্ন", MessageBoxButton.OK, MessageBoxImage.Information); }
+        catch (Exception ex) { MessageBox.Show("ব্যাকআপ তৈরি করা যায়নি: " + ex.Message); }
+    }
+
+    private void RestoreBackup_Click(object sender, RoutedEventArgs e)
+    {
+        var d = new OpenFileDialog { Filter = "School Backup (*.zip)|*.zip" };
+        if (d.ShowDialog() != true) return;
+        if (MessageBox.Show("বর্তমান ডেটার একটি নিরাপত্তা ব্যাকআপ তৈরি করে নির্বাচিত ব্যাকআপ Restore করা হবে। চালিয়ে যাবেন?", "Restore", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try { BackupService.Restore(d.FileName); MessageBox.Show("Restore সম্পন্ন হয়েছে। পরিবর্তন কার্যকর করতে সফটওয়্যার বন্ধ করে আবার চালু করুন।", "সম্পন্ন", MessageBoxButton.OK, MessageBoxImage.Information); }
+        catch (Exception ex) { MessageBox.Show("Restore করা যায়নি: " + ex.Message); }
+    }
 }
