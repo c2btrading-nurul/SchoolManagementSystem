@@ -96,6 +96,7 @@
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                             <Button Content="Excel Template" Click="Template_Click" Background="#E7EEF9" Foreground="#2457A7"/>
                             <Button Content="Excel Import" Click="Import_Click" Background="#E7EEF9" Foreground="#2457A7"/>
+                            <Button Content="আর্কাইভ / রিসাইকেল বিন" Click="StudentArchive_Click" Background="#E7EEF9" Foreground="#2457A7"/>
                             <Button Content="+ শিক্ষার্থী যোগ" Click="AddStudent_Click" Background="{StaticResource PrimaryBrush}" Foreground="White"/>
                         </StackPanel>
                     </DockPanel>
@@ -112,13 +113,15 @@
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Header="গ্রুপ" Binding="{Binding GroupName}" Width="110"/>
                             <DataGridTextColumn Header="পিতার মোবাইল" Binding="{Binding FatherMobile}" Width="130"/>
-                            <DataGridTemplateColumn Header="কাজ" Width="220">
+                            <DataGridTemplateColumn Header="কাজ" Width="310">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                     <StackPanel Orientation="Horizontal">
                                         <Button Content="◉" ToolTip="View" Tag="{Binding Id}" Click="ViewStudent_Click" Padding="8,4" Margin="2"/>
                                         <Button Content="✎" ToolTip="Edit" Tag="{Binding Id}" Click="EditStudent_Click" Padding="8,4" Margin="2"/>
                                         <Button Content="⬇" ToolTip="Download" Tag="{Binding Id}" Click="DownloadStudent_Click" Padding="8,4" Margin="2"/>
                                         <Button Content="▣" ToolTip="Print" Tag="{Binding Id}" Click="PrintStudent_Click" Padding="8,4" Margin="2"/>
+                                        <Button Content="▤" ToolTip="Archive" Tag="{Binding Id}" Click="ArchiveStudent_Click" Padding="8,4" Margin="2"/>
+                                        <Button Content="✕" ToolTip="Recycle Bin" Tag="{Binding Id}" Click="DeleteStudent_Click" Padding="8,4" Margin="2"/>
                                     </StackPanel>
                                 </DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
