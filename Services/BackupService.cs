@@ -1,3 +1,4 @@
+using System.IO;
 using System.IO.Compression;
 using Microsoft.Data.Sqlite;
 using SchoolManagementSystem.Data;
