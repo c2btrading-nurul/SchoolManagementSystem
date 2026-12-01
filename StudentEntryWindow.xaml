@@ -1,37 +1,28 @@
-<Window x:Class="SchoolManagementSystem.StudentEntryWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="শিক্ষার্থী যোগ করুন" Height="480" Width="520"
-        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="#F4F7FB">
-    <Grid Margin="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-        <TextBlock Text="নতুন শিক্ষার্থী / New Student" FontSize="23" FontWeight="SemiBold" Foreground="#1C2D45"/>
-        <Grid Grid.Row="1" Margin="0,20,0,10">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <TextBlock Text="শ্রেণি / Class" VerticalAlignment="Center" Margin="4"/>
-            <ComboBox x:Name="ClassBox" Grid.Column="1" Margin="4" Padding="8" SelectedIndex="0">
-                <ComboBoxItem Content="১ম"/><ComboBoxItem Content="২য়"/><ComboBoxItem Content="৩য়"/>
-                <ComboBoxItem Content="৪র্থ"/><ComboBoxItem Content="৫ম"/><ComboBoxItem Content="৬ষ্ঠ"/>
-                <ComboBoxItem Content="৭ম"/><ComboBoxItem Content="৮ম"/><ComboBoxItem Content="৯ম"/><ComboBoxItem Content="১০ম"/>
-            </ComboBox>
-            <TextBlock Grid.Row="1" Text="সেকশন / Section" VerticalAlignment="Center" Margin="4"/>
-            <TextBox x:Name="SectionBox" Grid.Row="1" Grid.Column="1" Text="A"/>
-            <TextBlock Grid.Row="2" Text="রোল / Roll" VerticalAlignment="Center" Margin="4"/>
-            <TextBox x:Name="RollBox" Grid.Row="2" Grid.Column="1"/>
-            <TextBlock Grid.Row="3" Text="নাম / Name" VerticalAlignment="Center" Margin="4"/>
-            <TextBox x:Name="NameBox" Grid.Row="3" Grid.Column="1"/>
-            <TextBlock Grid.Row="4" Text="বিদ্যালয় / School" VerticalAlignment="Center" Margin="4"/>
-            <TextBox x:Name="SchoolBox" Grid.Row="4" Grid.Column="1"/>
-        </Grid>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="বাতিল" Click="Cancel_Click" Background="#E6EAF0"/>
-            <Button Content="সংরক্ষণ" Click="Save_Click" Background="#2457A7" Foreground="White"/>
-        </StackPanel>
-    </Grid>
+<Window x:Class="SchoolManagementSystem.StudentEntryWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="শিক্ষার্থী ভর্তি ফরম" Height="780" Width="980" MinHeight="650" MinWidth="850" WindowStartupLocation="CenterOwner" Background="#F3F6FA">
+  <DockPanel Margin="22">
+    <Border DockPanel.Dock="Top" Background="#2457A7" CornerRadius="10" Padding="16" Margin="0,0,0,14"><StackPanel><TextBlock x:Name="FormTitle" Text="শিক্ষার্থী ভর্তি ফরম / Student Admission Form" FontSize="22" FontWeight="Bold" Foreground="White"/><TextBlock Text="প্রয়োজনীয় তথ্য পূরণ করে সংরক্ষণ করুন" Foreground="#DCE8FA" Margin="0,4,0,0"/></StackPanel></Border>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0"><Button Content="বাতিল" Click="Cancel_Click" Padding="22,9" Margin="4"/><Button Content="তথ্য সংরক্ষণ" Click="Save_Click" Padding="24,9" Margin="4" Background="#2457A7" Foreground="White"/></StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+      <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,0,12"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock Text="শিক্ষার্থীর পরিচিতি / Student Information" FontSize="17" FontWeight="SemiBold" Foreground="#2457A7" Margin="0,0,0,10"/>
+        <Grid Grid.Row="1" Margin="0,4,12,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel Margin="4"><TextBlock Text="নাম (বাংলা) *"/><TextBox x:Name="NameBnBox"/></StackPanel><StackPanel Grid.Column="1" Margin="4"><TextBlock Text="Name (English)"/><TextBox x:Name="NameEnBox"/></StackPanel>
+          <StackPanel Grid.Row="1" Margin="4"><TextBlock Text="লিঙ্গ / Gender"/><ComboBox x:Name="GenderBox" SelectedIndex="0"><ComboBoxItem Content="নির্বাচন করুন"/><ComboBoxItem Content="ছাত্র"/><ComboBoxItem Content="ছাত্রী"/><ComboBoxItem Content="অন্যান্য"/></ComboBox></StackPanel><StackPanel Grid.Row="1" Grid.Column="1" Margin="4"><TextBlock Text="রক্তের গ্রুপ / Blood Group"/><ComboBox x:Name="BloodBox" SelectedIndex="0"><ComboBoxItem Content="জানা নেই"/><ComboBoxItem Content="A+"/><ComboBoxItem Content="A-"/><ComboBoxItem Content="B+"/><ComboBoxItem Content="B-"/><ComboBoxItem Content="AB+"/><ComboBoxItem Content="AB-"/><ComboBoxItem Content="O+"/><ComboBoxItem Content="O-"/></ComboBox></StackPanel>
+          <StackPanel Grid.Row="2" Margin="4"><TextBlock Text="জন্মতারিখ / Date of Birth (YYYY-MM-DD)"/><TextBox x:Name="DobBox"/></StackPanel><StackPanel Grid.Row="2" Grid.Column="1" Margin="4"><TextBlock Text="জন্ম নিবন্ধন / NID নম্বর"/><TextBox x:Name="BirthNidBox"/></StackPanel>
+          <StackPanel Grid.Row="3" Margin="4"><TextBlock Text="শ্রেণি / Class *"/><ComboBox x:Name="ClassBox" SelectedIndex="0"><ComboBoxItem Content="১ম"/><ComboBoxItem Content="২য়"/><ComboBoxItem Content="৩য়"/><ComboBoxItem Content="৪র্থ"/><ComboBoxItem Content="৫ম"/><ComboBoxItem Content="৬ষ্ঠ"/><ComboBoxItem Content="৭ম"/><ComboBoxItem Content="৮ম"/><ComboBoxItem Content="৯ম"/><ComboBoxItem Content="১০ম"/></ComboBox></StackPanel><StackPanel Grid.Row="3" Grid.Column="1" Margin="4"><TextBlock Text="গ্রুপ / Group"/><ComboBox x:Name="GroupBox" SelectedIndex="0"><ComboBoxItem Content="প্রযোজ্য নয়"/><ComboBoxItem Content="বিজ্ঞান"/><ComboBoxItem Content="মানবিক"/><ComboBoxItem Content="ব্যবসায় শিক্ষা"/></ComboBox></StackPanel>
+        </Grid><StackPanel Grid.Column="1" Grid.RowSpan="2" HorizontalAlignment="Center" Margin="4"><Border BorderBrush="#D6DFEA" BorderThickness="1" Width="135" Height="155" Background="#F7F9FC"><Image x:Name="PhotoPreview" Stretch="UniformToFill"/></Border><Button Content="ছবি নির্বাচন" Click="ChoosePhoto_Click" Margin="0,8,0,0"/></StackPanel>
+        <Grid Grid.Row="2" Margin="0,8,12,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel Margin="4"><TextBlock Text="সেকশন / Section"/><TextBox x:Name="SectionBox" Text="A"/></StackPanel><StackPanel Grid.Column="1" Margin="4"><TextBlock Text="রোল / Roll *"/><TextBox x:Name="RollBox"/></StackPanel></Grid>
+      </Grid></Border>
+      <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,0,12"><StackPanel><TextBlock Text="অভিভাবকের তথ্য / Guardian Information" FontSize="17" FontWeight="SemiBold" Foreground="#2457A7" Margin="0,0,0,8"/><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+        <StackPanel Margin="4"><TextBlock Text="পিতার নাম (বাংলা)"/><TextBox x:Name="FatherBnBox"/></StackPanel><StackPanel Grid.Column="1" Margin="4"><TextBlock Text="Father's Name (English)"/><TextBox x:Name="FatherEnBox"/></StackPanel>
+        <StackPanel Grid.Row="1" Margin="4"><TextBlock Text="মাতার নাম (বাংলা)"/><TextBox x:Name="MotherBnBox"/></StackPanel><StackPanel Grid.Row="1" Grid.Column="1" Margin="4"><TextBlock Text="Mother's Name (English)"/><TextBox x:Name="MotherEnBox"/></StackPanel>
+        <StackPanel Grid.Row="2" Margin="4"><TextBlock Text="পিতার মোবাইল"/><TextBox x:Name="FatherMobileBox"/></StackPanel><StackPanel Grid.Row="2" Grid.Column="1" Margin="4"><TextBlock Text="মাতার মোবাইল"/><TextBox x:Name="MotherMobileBox"/></StackPanel>
+      </Grid></StackPanel></Border>
+      <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,0,12"><StackPanel><TextBlock Text="ঠিকানা / Address" FontSize="17" FontWeight="SemiBold" Foreground="#2457A7" Margin="0,0,0,8"/><TextBlock Text="ঠিকানা (বাংলা)"/><TextBox x:Name="AddressBnBox" Height="55" AcceptsReturn="True" TextWrapping="Wrap"/><TextBlock Text="Address (English)" Margin="0,8,0,0"/><TextBox x:Name="AddressEnBox" Height="55" AcceptsReturn="True" TextWrapping="Wrap"/></StackPanel></Border>
+      <Border Background="White" CornerRadius="10" Padding="16"><StackPanel><TextBlock Text="পূর্ববর্তী শিক্ষা ও ভর্তি তথ্য / Previous Education &amp; Admission" FontSize="17" FontWeight="SemiBold" Foreground="#2457A7" Margin="0,0,0,8"/><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+        <StackPanel Margin="4"><TextBlock Text="পূর্ববর্তী বিদ্যালয়"/><TextBox x:Name="PreviousSchoolBox"/></StackPanel><StackPanel Grid.Column="1" Margin="4"><TextBlock Text="পূর্ববর্তী শ্রেণি"/><TextBox x:Name="PreviousClassBox"/></StackPanel>
+        <StackPanel Grid.Row="1" Margin="4"><TextBlock Text="পূর্ববর্তী পরীক্ষার ফলাফল"/><TextBox x:Name="PreviousResultBox"/></StackPanel><StackPanel Grid.Row="1" Grid.Column="1" Margin="4"><TextBlock Text="ভর্তির তারিখ (YYYY-MM-DD)"/><TextBox x:Name="AdmissionDateBox"/></StackPanel>
+      </Grid></StackPanel></Border>
+    </StackPanel></ScrollViewer>
+  </DockPanel>
 </Window>
