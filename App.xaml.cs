@@ -5,5 +5,6 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
         Data.Database.Initialize();
+        Services.LocalAutoBackupService.Start();
     }
 }
