@@ -1,5 +1,8 @@
 using Microsoft.Win32;
 using System.Windows;
+using System.IO;
+using System.Windows.Media.Imaging;
+using SchoolManagementSystem.Data;
 using SchoolManagementSystem.Models;
 using SchoolManagementSystem.Services;
 
@@ -11,12 +14,22 @@ public partial class SchoolSettingsWindow : Window
     {
         InitializeComponent(); var s = SchoolSettingsService.Get();
         NameBnBox.Text=s.NameBn; NameEnBox.Text=s.NameEn; AddressBnBox.Text=s.AddressBn; AddressEnBox.Text=s.AddressEn;
-        MobileBox.Text=s.Mobile; EmailBox.Text=s.Email; EiinBox.Text=s.Eiin; CodeBox.Text=s.SchoolCode; LogoPathBox.Text=s.LogoPath;
+        MobileBox.Text=s.Mobile; EmailBox.Text=s.Email; EiinBox.Text=s.Eiin; CodeBox.Text=s.SchoolCode; LogoPathBox.Text=s.LogoPath; ShowLogo();
     }
     private void BrowseLogo_Click(object sender, RoutedEventArgs e)
     {
         var d = new OpenFileDialog { Filter="Image files|*.png;*.jpg;*.jpeg;*.bmp" };
-        if (d.ShowDialog()==true) LogoPathBox.Text=d.FileName;
+        if (d.ShowDialog()==true)
+        {
+            string folder = Path.Combine(Database.Folder, "School"); Directory.CreateDirectory(folder);
+            string destination = Path.Combine(folder, "school_logo" + Path.GetExtension(d.FileName).ToLowerInvariant());
+            File.Copy(d.FileName, destination, true); LogoPathBox.Text = destination; ShowLogo();
+        }
+    }
+    private void ShowLogo()
+    {
+        try { if (File.Exists(LogoPathBox.Text)) { var image = new BitmapImage(); image.BeginInit(); image.UriSource = new Uri(LogoPathBox.Text); image.CacheOption = BitmapCacheOption.OnLoad; image.EndInit(); LogoPreview.Source = image; } else LogoPreview.Source = null; }
+        catch { LogoPreview.Source = null; }
     }
     private void Save_Click(object sender, RoutedEventArgs e)
     {
