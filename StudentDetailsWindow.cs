@@ -30,7 +30,7 @@ public sealed class StudentDetailsWindow : Window
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         var editButton = MakeButton(english ? "✎ Edit" : "✎ সংশোধন", () => { Close(); _edit(); });
         var exportButton = MakeButton(english ? "⬇ Download" : "⬇ ডাউনলোড", ExportHtml);
-        var printButton = MakeButton(english ? "▣ Print" : "▣ প্রিন্ট", PrintProfile);
+        var printButton = MakeButton(english ? "▣ A4 Admission Form" : "▣ A4 ভর্তি ফরম", PrintAdmissionForm);
         var closeButton = MakeButton(english ? "Close" : "বন্ধ", Close);
         actions.Children.Add(editButton); actions.Children.Add(exportButton); actions.Children.Add(printButton); actions.Children.Add(closeButton);
         DockPanel.SetDock(actions, Dock.Bottom); root.Children.Add(actions);
@@ -82,6 +82,48 @@ public sealed class StudentDetailsWindow : Window
         var v = new TextBlock { Text = string.IsNullOrWhiteSpace(value) ? "—" : value, Padding = new Thickness(5), TextWrapping = TextWrapping.Wrap }; Grid.SetColumn(v, 1); grid.Children.Add(v);
         p.Children.Add(new Border { BorderBrush = System.Windows.Media.Brushes.Gainsboro, BorderThickness = new Thickness(0, 0, 0, 1), Child = grid });
     }
+
+    public void PrintAdmissionForm()
+    {
+        var info = SchoolSettingsService.Get();
+        string E(string? value) => WebUtility.HtmlEncode(value ?? "—");
+        string ImageData(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return "";
+            var ext = Path.GetExtension(path).ToLowerInvariant();
+            var mime = ext == ".png" ? "image/png" : ext == ".jpg" || ext == ".jpeg" ? "image/jpeg" : ext == ".bmp" ? "image/bmp" : "";
+            return mime == "" ? "" : $"data:{mime};base64,{Convert.ToBase64String(File.ReadAllBytes(path))}";
+        }
+        var schoolName = _english ? (string.IsNullOrWhiteSpace(info.NameEn) ? info.NameBn : info.NameEn) : (string.IsNullOrWhiteSpace(info.NameBn) ? info.NameEn : info.NameBn);
+        var address = _english ? info.AddressEn : info.AddressBn;
+        var logo = ImageData(info.LogoPath); var photo = ImageData(_student.PhotoPath);
+        string Row(string label, string? value) => $"<tr><th>{E(label)}</th><td>{E(value)}</td></tr>";
+        var html = $"""
+<!doctype html><html lang='bn'><head><meta charset='utf-8'><title>Admission Form</title>
+<style>
+@page{{size:A4;margin:13mm}}body{{font-family:'Nirmala UI',Arial,sans-serif;color:#111;font-size:12pt}}.head{{text-align:center;border-bottom:2px solid #222;padding-bottom:10px;position:relative;min-height:90px}}.logo{{position:absolute;left:0;top:0;width:78px;height:78px;object-fit:contain}}h1{{font-size:20pt;margin:4px}}h2{{font-size:15pt;margin:8px}}.meta{{font-size:10pt}}.photo{{float:right;width:105px;height:125px;object-fit:cover;border:1px solid #333;margin:0 0 10px 15px}}table{{border-collapse:collapse;width:100%;margin:8px 0 14px}}td,th{{border:1px solid #555;padding:7px;text-align:left}}th{{width:28%;background:#f1f3f5}}.section{{background:#e8edf5;padding:6px;font-weight:bold;margin-top:12px}}.sign{{display:flex;justify-content:space-between;margin-top:75px;text-align:center}}.sign div{{width:28%;border-top:1px solid #222;padding-top:6px}}
+</style></head><body>
+<header class='head'>{(logo == "" ? "" : $"<img class='logo' src='{logo}'>")}<h1>{E(schoolName)}</h1><div>{E(address)}</div><div class='meta'>{E(info.Mobile)} &nbsp; {E(info.Email)} &nbsp; EIIN: {E(info.Eiin)} &nbsp; Code: {E(info.SchoolCode)}</div><h2>{(_english ? "STUDENT ADMISSION FORM" : "শিক্ষার্থী ভর্তি ফরম")}</h2></header>
+{(photo == "" ? "" : $"<img class='photo' src='{photo}'>")}<div class='section'>{(_english ? "Student Information" : "শিক্ষার্থীর তথ্য")}</div><table>
+{Row(_english?"Name (Bangla)":"নাম (বাংলা)",_student.NameBn)}{Row(_english?"Name (English)":"নাম (ইংরেজি)",_student.NameEn)}{Row(_english?"Class / Group / Section / Roll":"শ্রেণি / বিভাগ / শাখা / রোল",$"{_student.ClassName} / {_student.GroupName} / {_student.Section} / {_student.Roll}")}{Row(_english?"Gender":"লিঙ্গ",_student.Gender)}{Row(_english?"Blood group":"রক্তের গ্রুপ",_student.BloodGroup)}{Row(_english?"Date of birth":"জন্মতারিখ",_student.DateOfBirth)}{Row(_student.BirthOrNidType,_student.BirthOrNidNumber)}{Row(_english?"Admission date":"ভর্তির তারিখ",_student.AdmissionDate)}
+</table><div class='section'>{(_english ? "Parent / Guardian Information" : "পিতা-মাতা ও অভিভাবকের তথ্য")}</div><table>
+{Row(_english?"Father's name":"পিতার নাম",_student.FatherNameBn+" "+_student.FatherNameEn)}{Row(_english?"Father mobile":"পিতার মোবাইল",_student.FatherMobile)}{Row(_english?"Mother's name":"মাতার নাম",_student.MotherNameBn+" "+_student.MotherNameEn)}{Row(_english?"Mother mobile":"মাতার মোবাইল",_student.MotherMobile)}{Row(_english?"Address":"ঠিকানা",_english?_student.AddressEn:_student.AddressBn)}
+</table><div class='section'>{(_english ? "Previous Education" : "পূর্ববর্তী শিক্ষার তথ্য")}</div><table>
+{Row(_english?"Previous school":"পূর্ববর্তী বিদ্যালয়",_student.PreviousSchool)}{Row(_english?"Previous class":"পূর্ববর্তী শ্রেণি",_student.PreviousClass)}{Row(_english?"Previous exam result":"পূর্ববর্তী পরীক্ষার ফলাফল",_student.PreviousResult)}
+</table><div class='sign'><div>{(_english?"Parent / Guardian":"অভিভাবক")}</div><div>{(_english?"Class Teacher":"শ্রেণি শিক্ষক")}</div><div>{(_english?"Head Teacher":"প্রধান শিক্ষক")}</div></div></body></html>
+""";
+        ShowPrintableHtml(_english ? "Student Admission Form" : "শিক্ষার্থী ভর্তি ফরম", html);
+    }
+
+    private void ShowPrintableHtml(string title, string html)
+    {
+        var window = new Window { Title = title, Width = 900, Height = 750, Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        var browser = new WebBrowser(); window.Content = browser;
+        browser.LoadCompleted += (_, _) => { try { browser.InvokeScript("execScript", new object[] { "window.print();", "JavaScript" }); } catch { } };
+        window.Loaded += (_, _) => browser.NavigateToString(html);
+        window.ShowDialog();
+    }
+
     public void PrintProfile()
     {
         var dlg = new PrintDialog(); if (dlg.ShowDialog() == true) dlg.PrintVisual(Content as System.Windows.Media.Visual ?? this, Title);
