@@ -1,0 +1,158 @@
+<Window x:Class="SchoolManagementSystem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="School Management System" Height="780" Width="1250"
+        MinHeight="650" MinWidth="1000" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="235"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,24,16,25">
+                    <TextBlock Text="SMS" FontSize="28" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="School Management" FontSize="13" Foreground="#B8C7E0"/>
+                </StackPanel>
+                <StackPanel>
+                    <Button Content="▦   Dashboard" Tag="Dashboard" Click="Navigate_Click"
+                            Background="#2B4771" Foreground="White" HorizontalContentAlignment="Left"/>
+                    <Button Content="♙   শিক্ষার্থী / Students" Tag="Students" Click="Navigate_Click"
+                            Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
+                    <Button Content="▤   শ্রেণি ও বিষয় / Classes" Tag="Classes" Click="Navigate_Click"
+                            Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
+                    <Button Content="▣   পরীক্ষা / Examinations" Tag="Exams" Click="Navigate_Click"
+                            Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
+                    <Button Content="▧   নম্বর এন্ট্রি / Marks" Tag="Marks" Click="Navigate_Click"
+                            Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
+                    <Button Content="▤   মার্কশিট / Marksheet" Tag="Marksheet" Click="Navigate_Click"
+                            Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
+                    <Button Content="🏆   ফলাফল / Results" Tag="Results" Click="Navigate_Click"
+                            Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
+                    <Button Content="⚙   সেটিংস / Settings" Tag="Settings" Click="Navigate_Click"
+                            Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="Offline Edition  •  v1.0"
+                           Foreground="#91A6C8" Margin="20,20,10,18"/>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,22">
+                <StackPanel>
+                    <TextBlock x:Name="PageTitle" Text="Dashboard" FontSize="27"
+                               FontWeight="SemiBold" Foreground="#1C2D45"/>
+                    <TextBlock x:Name="PageSubtitle" Text="বিদ্যালয়ের একীভূত ব্যবস্থাপনা"
+                               Foreground="#718096" Margin="0,5,0,0"/>
+                </StackPanel>
+                <ComboBox x:Name="LanguageBox" Width="145" Height="34" SelectedIndex="0"
+                          DockPanel.Dock="Right" VerticalAlignment="Center"
+                          SelectionChanged="LanguageBox_SelectionChanged">
+                    <ComboBoxItem Content="বাংলা + English"/>
+                    <ComboBoxItem Content="বাংলা"/>
+                    <ComboBoxItem Content="English"/>
+                </ComboBox>
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <Grid x:Name="DashboardPanel">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <UniformGrid Columns="4" Margin="0,0,0,20">
+                        <Border Background="White" CornerRadius="12" Padding="18" Margin="5">
+                            <StackPanel><TextBlock Text="মোট শিক্ষার্থী" Foreground="#718096"/>
+                                <TextBlock x:Name="StudentCount" Text="0" FontSize="30" FontWeight="Bold" Foreground="#2457A7" Margin="0,8,0,0"/></StackPanel>
+                        </Border>
+                        <Border Background="White" CornerRadius="12" Padding="18" Margin="5">
+                            <StackPanel><TextBlock Text="শ্রেণি" Foreground="#718096"/>
+                                <TextBlock Text="১ম–১০ম" FontSize="25" FontWeight="Bold" Foreground="#2457A7" Margin="0,8,0,0"/></StackPanel>
+                        </Border>
+                        <Border Background="White" CornerRadius="12" Padding="18" Margin="5">
+                            <StackPanel><TextBlock Text="পরীক্ষা" Foreground="#718096"/>
+                                <TextBlock Text="0" FontSize="30" FontWeight="Bold" Foreground="#2457A7" Margin="0,8,0,0"/></StackPanel>
+                        </Border>
+                        <Border Background="White" CornerRadius="12" Padding="18" Margin="5">
+                            <StackPanel><TextBlock Text="ডেটাবেজ" Foreground="#718096"/>
+                                <TextBlock Text="Local" FontSize="25" FontWeight="Bold" Foreground="#16845B" Margin="0,8,0,0"/></StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="24" Margin="5">
+                        <StackPanel>
+                            <TextBlock Text="স্বাগতম" FontSize="22" FontWeight="SemiBold" Foreground="#1C2D45"/>
+                            <TextBlock Text="School Management System-এর প্রাথমিক ডেস্কটপ কাঠামো প্রস্তুত।"
+                                       Margin="0,12,0,4" Foreground="#52627A" FontSize="15"/>
+                            <TextBlock Text="পরবর্তী ধাপে শিক্ষার্থী ব্যবস্থাপনা, Excel Import এবং পরীক্ষার মডিউল যুক্ত হবে।"
+                                       Foreground="#718096" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid x:Name="StudentsPanel" Visibility="Collapsed">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBox x:Name="StudentSearch" Width="280" ToolTip="নাম বা রোল দিয়ে খুঁজুন"
+                                 TextChanged="StudentSearch_TextChanged" DockPanel.Dock="Left"/>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button Content="Excel Template" Click="Template_Click" Background="#E7EEF9" Foreground="#2457A7"/>
+                            <Button Content="Excel Import" Click="Import_Click" Background="#E7EEF9" Foreground="#2457A7"/>
+                            <Button Content="+ শিক্ষার্থী যোগ" Click="AddStudent_Click" Background="{StaticResource PrimaryBrush}" Foreground="White"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Grid.Row="1" Text="শিক্ষার্থীর তালিকা / Student Register" Foreground="#718096" Margin="5,0,0,10"/>
+                    <DataGrid x:Name="StudentsGrid" Grid.Row="2" Margin="4" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="শ্রেণি" Binding="{Binding ClassName}" Width="100"/>
+                            <DataGridTextColumn Header="সেকশন" Binding="{Binding Section}" Width="100"/>
+                            <DataGridTextColumn Header="রোল" Binding="{Binding Roll}" Width="90"/>
+                            <DataGridTextColumn Header="শিক্ষার্থীর নাম" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="বিদ্যালয়" Binding="{Binding SchoolName}" Width="220"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+                <Grid x:Name="ExamsPanel" Visibility="Collapsed">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBlock Text="পরীক্ষার তালিকা / Examination Register" Foreground="#718096"
+                                   VerticalAlignment="Center"/>
+                        <Button Content="+ নতুন পরীক্ষা তৈরি" Click="AddExam_Click" DockPanel.Dock="Right"
+                                Background="{StaticResource PrimaryBrush}" Foreground="White"/>
+                    </DockPanel>
+                    <DataGrid x:Name="ExamsGrid" Grid.Row="1" Margin="4" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="পরীক্ষার নাম" Binding="{Binding ExamName}" Width="*"/>
+                            <DataGridTextColumn Header="সাল" Binding="{Binding ExamYear}" Width="90"/>
+                            <DataGridTextColumn Header="ধরন" Binding="{Binding ExamType}" Width="160"/>
+                            <DataGridTextColumn Header="শ্রেণি" Binding="{Binding ClassName}" Width="90"/>
+                            <DataGridTextColumn Header="গ্রুপ" Binding="{Binding GroupName}" Width="110"/>
+                            <DataGridTextColumn Header="সেকশন" Binding="{Binding Section}" Width="90"/>
+                            <DataGridTemplateColumn Header="কাজ" Width="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Edit / গ্রেডিং" Tag="{Binding Id}" Click="EditExam_Click"
+                                                Padding="8,4" Background="#E7EEF9" Foreground="#2457A7"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+                <Border x:Name="PlaceholderPanel" Visibility="Collapsed" Background="White"
+                        CornerRadius="12" Padding="28">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="PlaceholderTitle" Text="এই মডিউলটি পরবর্তী ধাপে যুক্ত হবে"
+                                   FontSize="21" FontWeight="SemiBold" Foreground="#1C2D45"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Core student and database foundation is being prepared."
+                                   Margin="0,10,0,0" Foreground="#718096" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
