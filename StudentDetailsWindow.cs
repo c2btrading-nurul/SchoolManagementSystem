@@ -1,11 +1,13 @@
 using System.IO;
 using System.Net;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
 using SchoolManagementSystem.Models;
 using SchoolManagementSystem.Services;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 
 namespace SchoolManagementSystem;
 
@@ -29,7 +31,7 @@ public sealed class StudentDetailsWindow : Window
         var root = new DockPanel { Margin = new Thickness(24) };
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         var editButton = MakeButton(english ? "✎ Edit" : "✎ সংশোধন", () => { Close(); _edit(); });
-        var exportButton = MakeButton(english ? "⬇ Download" : "⬇ ডাউনলোড", ExportHtml);
+        var exportButton = MakeButton(english ? "⬇ Download PDF" : "⬇ PDF ডাউনলোড", ExportPdf);
         var printButton = MakeButton(english ? "▣ A4 Admission Form" : "▣ A4 ভর্তি ফরম", PrintAdmissionForm);
         var closeButton = MakeButton(english ? "Close" : "বন্ধ", Close);
         actions.Children.Add(editButton); actions.Children.Add(exportButton); actions.Children.Add(printButton); actions.Children.Add(closeButton);
@@ -128,22 +130,95 @@ public sealed class StudentDetailsWindow : Window
     {
         var dlg = new PrintDialog(); if (dlg.ShowDialog() == true) dlg.PrintVisual(Content as System.Windows.Media.Visual ?? this, Title);
     }
-    public void ExportHtml()
+    public void ExportPdf()
     {
-        var dlg = new SaveFileDialog { Filter = "HTML file (*.html)|*.html", FileName = $"Student_{_student.Id}_{Safe(_student.Name)}.html" };
+        var dlg = new SaveFileDialog
+        {
+            Filter = "PDF document (*.pdf)|*.pdf",
+            DefaultExt = ".pdf",
+            AddExtension = true,
+            FileName = $"Student_{_student.Id}_{Safe(_student.Name)}.pdf"
+        };
         if (dlg.ShowDialog() != true) return;
-        string E(string? s) => WebUtility.HtmlEncode(s ?? "");
-        var info = SchoolSettingsService.Get();
-        var sb = new StringBuilder("<!doctype html><html lang='bn'><meta charset='utf-8'><title>Student profile</title><style>body{font-family:Arial,sans-serif;margin:35px;color:#172b4d}h1,h2{text-align:center}table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #ddd}td:first-child{font-weight:bold;width:30%}</style><body>");
-        sb.Append($"<h1>{E(_english ? info.NameEn : info.NameBn)}</h1><h2>{E(_english ? "Student information" : "শিক্ষার্থীর তথ্য")}</h2><table>");
-        void Row(string a,string b) => sb.Append($"<tr><td>{E(a)}</td><td>{E(b)}</td></tr>");
-        Row(_english?"Name":"নাম", _english?(_student.NameEn==""?_student.NameBn:_student.NameEn):(_student.NameBn==""?_student.NameEn:_student.NameBn));
-        Row(_english?"Class / Section / Roll":"শ্রেণি / শাখা / রোল",$"{_student.ClassName} / {_student.Section} / {_student.Roll}");
-        Row(_english?"Group":"গ্রুপ",_student.GroupName); Row(_english?"Gender":"লিঙ্গ",_student.Gender); Row(_english?"Blood group":"রক্তের গ্রুপ",_student.BloodGroup); Row(_english?"Date of birth":"জন্মতারিখ",_student.DateOfBirth); Row(_english?"Birth registration / NID":"জন্ম নিবন্ধন / NID",_student.BirthOrNidNumber);
-        Row(_english?"Father":"পিতা",_student.FatherNameBn+" "+_student.FatherNameEn); Row(_english?"Mother":"মাতা",_student.MotherNameBn+" "+_student.MotherNameEn); Row(_english?"Father mobile":"পিতার মোবাইল",_student.FatherMobile); Row(_english?"Mother mobile":"মাতার মোবাইল",_student.MotherMobile); Row(_english?"Address":"ঠিকানা",_english?_student.AddressEn:_student.AddressBn); Row(_english?"Previous school":"পূর্ববর্তী বিদ্যালয়",_student.PreviousSchool); Row(_english?"Previous class":"পূর্ববর্তী শ্রেণি",_student.PreviousClass); Row(_english?"Previous result":"পূর্ববর্তী ফলাফল",_student.PreviousResult); Row(_english?"Admission date":"ভর্তির তারিখ",_student.AdmissionDate);
-        sb.Append("</table><p style='margin-top:60px'>Guardian signature: ____________________ &nbsp;&nbsp; Head teacher: ____________________</p></body></html>");
-        File.WriteAllText(dlg.FileName, sb.ToString(), Encoding.UTF8);
-        MessageBox.Show(_english ? "Student profile exported." : "শিক্ষার্থীর তথ্য ডাউনলোড হয়েছে।");
+
+        try
+        {
+            QuestPDF.Settings.License = LicenseType.Community;
+            var info = SchoolSettingsService.Get();
+            string schoolName = _english
+                ? (string.IsNullOrWhiteSpace(info.NameEn) ? info.NameBn : info.NameEn)
+                : (string.IsNullOrWhiteSpace(info.NameBn) ? info.NameEn : info.NameBn);
+            string address = _english ? info.AddressEn : info.AddressBn;
+            string displayName = _english
+                ? (string.IsNullOrWhiteSpace(_student.NameEn) ? _student.NameBn : _student.NameEn)
+                : (string.IsNullOrWhiteSpace(_student.NameBn) ? _student.NameEn : _student.NameBn);
+
+            Document.Create(document => document.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(28);
+                page.DefaultTextStyle(x => x.FontFamily("Nirmala UI").FontSize(10));
+                page.Header().Column(header =>
+                {
+                    header.Item().AlignCenter().Text(schoolName).FontSize(19).Bold();
+                    header.Item().AlignCenter().Text(address ?? "").FontSize(9);
+                    header.Item().AlignCenter().Text($"{info.Mobile}   {info.Email}   EIIN: {info.Eiin}   Code: {info.SchoolCode}").FontSize(8);
+                    header.Item().PaddingTop(8).LineHorizontal(1.5f);
+                    header.Item().PaddingTop(7).AlignCenter().Text(_english ? "STUDENT INFORMATION" : "শিক্ষার্থীর তথ্য বিবরণী").FontSize(15).Bold();
+                });
+                page.Content().PaddingTop(12).Column(column =>
+                {
+                    if (!string.IsNullOrWhiteSpace(_student.PhotoPath) && File.Exists(_student.PhotoPath))
+                        column.Item().AlignRight().Width(82).Height(98).Image(_student.PhotoPath).FitArea();
+                    column.Item().Table(table =>
+                    {
+                        table.ColumnsDefinition(columns => { columns.RelativeColumn(1); columns.RelativeColumn(2); });
+                        void Row(string label, string? value)
+                        {
+                            table.Cell().Border(0.5f).Background(Colors.Grey.Lighten3).Padding(5).Text(label).SemiBold();
+                            table.Cell().Border(0.5f).Padding(5).Text(string.IsNullOrWhiteSpace(value) ? "—" : value);
+                        }
+                        void Section(string title)
+                        {
+                            table.Cell().ColumnSpan(2).Background(Colors.Blue.Lighten4).Padding(6).Text(title).Bold();
+                        }
+                        Section(_english ? "Student Information" : "শিক্ষার্থীর পরিচিতি");
+                        Row(_english ? "Name" : "নাম", displayName);
+                        Row(_english ? "Name (Bangla)" : "নাম (বাংলা)", _student.NameBn);
+                        Row(_english ? "Name (English)" : "নাম (ইংরেজি)", _student.NameEn);
+                        Row(_english ? "Class / Group / Section / Roll" : "শ্রেণি / বিভাগ / শাখা / রোল", $"{_student.ClassName} / {_student.GroupName} / {_student.Section} / {_student.Roll}");
+                        Row(_english ? "Gender" : "লিঙ্গ", _student.Gender);
+                        Row(_english ? "Blood group" : "রক্তের গ্রুপ", _student.BloodGroup);
+                        Row(_english ? "Date of birth" : "জন্মতারিখ", _student.DateOfBirth);
+                        Row(_english ? "Birth registration / NID" : "জন্ম নিবন্ধন / NID", $"{_student.BirthOrNidType}: {_student.BirthOrNidNumber}");
+                        Row(_english ? "Admission date" : "ভর্তির তারিখ", _student.AdmissionDate);
+                        Section(_english ? "Guardian Information" : "অভিভাবকের তথ্য");
+                        Row(_english ? "Father" : "পিতার নাম", $"{_student.FatherNameBn} {_student.FatherNameEn}");
+                        Row(_english ? "Father mobile" : "পিতার মোবাইল", _student.FatherMobile);
+                        Row(_english ? "Mother" : "মাতার নাম", $"{_student.MotherNameBn} {_student.MotherNameEn}");
+                        Row(_english ? "Mother mobile" : "মাতার মোবাইল", _student.MotherMobile);
+                        Row(_english ? "Address" : "ঠিকানা", _english ? _student.AddressEn : _student.AddressBn);
+                        Section(_english ? "Previous Education" : "পূর্ববর্তী শিক্ষার তথ্য");
+                        Row(_english ? "Previous school" : "পূর্ববর্তী বিদ্যালয়", _student.PreviousSchool);
+                        Row(_english ? "Previous class" : "পূর্ববর্তী শ্রেণি", _student.PreviousClass);
+                        Row(_english ? "Previous result" : "পূর্ববর্তী ফলাফল", _student.PreviousResult);
+                    });
+                    column.Item().PaddingTop(55).Row(row =>
+                    {
+                        row.RelativeItem().AlignCenter().Text(_english ? "Guardian Signature" : "অভিভাবকের স্বাক্ষর");
+                        row.RelativeItem().AlignCenter().Text(_english ? "Class Teacher" : "শ্রেণি শিক্ষকের স্বাক্ষর");
+                        row.RelativeItem().AlignCenter().Text(_english ? "Head Teacher" : "প্রধান শিক্ষকের স্বাক্ষর");
+                    });
+                });
+                page.Footer().AlignCenter().Text(x => { x.Span(_english ? "Student Record • Page " : "শিক্ষার্থী রেকর্ড • পৃষ্ঠা "); x.CurrentPageNumber(); });
+            })).GeneratePdf(dlg.FileName);
+
+            MessageBox.Show(_english ? "Student information saved as PDF." : "শিক্ষার্থীর তথ্য PDF হিসেবে ডাউনলোড হয়েছে।", Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show((_english ? "PDF could not be created: " : "PDF তৈরি করা যায়নি: ") + ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
     private static string Safe(string s) => string.Concat(s.Where(char.IsLetterOrDigit)).Trim() is { Length: > 0 } x ? x : "student";
 }
