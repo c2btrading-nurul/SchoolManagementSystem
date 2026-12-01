@@ -1,0 +1,106 @@
+using System.Net;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.Win32;
+using SchoolManagementSystem.Models;
+using SchoolManagementSystem.Services;
+
+namespace SchoolManagementSystem;
+
+/// <summary>Read-only student profile with print, HTML export and edit actions.</summary>
+public sealed class StudentDetailsWindow : Window
+{
+    private readonly Student _student;
+    private readonly bool _english;
+    private readonly Action _edit;
+
+    public StudentDetailsWindow(Student student, bool english, Action edit)
+    {
+        _student = student;
+        _english = english;
+        _edit = edit;
+        Title = english ? "Student profile" : "শিক্ষার্থীর বিস্তারিত তথ্য";
+        Width = 820; Height = 760; MinWidth = 650; MinHeight = 600;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Background = System.Windows.Media.Brushes.White;
+
+        var root = new DockPanel { Margin = new Thickness(24) };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var editButton = MakeButton(english ? "✎ Edit" : "✎ সংশোধন", () => { Close(); _edit(); });
+        var exportButton = MakeButton(english ? "⬇ Download" : "⬇ ডাউনলোড", ExportHtml);
+        var printButton = MakeButton(english ? "▣ Print" : "▣ প্রিন্ট", PrintProfile);
+        var closeButton = MakeButton(english ? "Close" : "বন্ধ", Close);
+        actions.Children.Add(editButton); actions.Children.Add(exportButton); actions.Children.Add(printButton); actions.Children.Add(closeButton);
+        DockPanel.SetDock(actions, Dock.Bottom); root.Children.Add(actions);
+
+        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var body = new StackPanel();
+        body.Children.Add(new TextBlock { Text = SchoolTitle(), FontSize = 24, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 0, 5) });
+        body.Children.Add(new TextBlock { Text = english ? "STUDENT INFORMATION FORM" : "শিক্ষার্থীর তথ্য বিবরণী", FontSize = 18, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 0, 18) });
+        AddSection(body, english ? "Student information" : "শিক্ষার্থীর তথ্য");
+        AddRow(body, english ? "Name (Bangla)" : "নাম (বাংলা)", _student.NameBn);
+        AddRow(body, english ? "Name (English)" : "নাম (ইংরেজি)", _student.NameEn);
+        AddRow(body, english ? "Class / Section / Roll" : "শ্রেণি / শাখা / রোল", $"{_student.ClassName} / {_student.Section} / {_student.Roll}");
+        AddRow(body, english ? "Group" : "গ্রুপ", _student.GroupName);
+        AddRow(body, english ? "Gender" : "লিঙ্গ", _student.Gender);
+        AddRow(body, english ? "Blood group" : "রক্তের গ্রুপ", _student.BloodGroup);
+        AddRow(body, english ? "Date of birth" : "জন্মতারিখ", _student.DateOfBirth);
+        AddRow(body, english ? _student.BirthOrNidType : "পরিচয়পত্রের ধরন", _student.BirthOrNidNumber);
+        AddSection(body, english ? "Guardian information" : "অভিভাবকের তথ্য");
+        AddRow(body, english ? "Father" : "পিতার নাম", string.IsNullOrWhiteSpace(_student.FatherNameBn) ? _student.FatherNameEn : _student.FatherNameBn);
+        AddRow(body, english ? "Mother" : "মাতার নাম", string.IsNullOrWhiteSpace(_student.MotherNameBn) ? _student.MotherNameEn : _student.MotherNameBn);
+        AddRow(body, english ? "Father mobile" : "পিতার মোবাইল", _student.FatherMobile);
+        AddRow(body, english ? "Mother mobile" : "মাতার মোবাইল", _student.MotherMobile);
+        AddSection(body, english ? "Address & previous education" : "ঠিকানা ও পূর্ববর্তী শিক্ষা");
+        AddRow(body, english ? "Address" : "ঠিকানা", english ? _student.AddressEn : _student.AddressBn);
+        AddRow(body, english ? "Previous school" : "পূর্ববর্তী বিদ্যালয়", _student.PreviousSchool);
+        AddRow(body, english ? "Previous class" : "পূর্ববর্তী শ্রেণি", _student.PreviousClass);
+        AddRow(body, english ? "Previous result" : "পূর্ববর্তী ফলাফল", _student.PreviousResult);
+        AddRow(body, english ? "Admission date" : "ভর্তির তারিখ", _student.AdmissionDate);
+        body.Children.Add(new TextBlock { Text = english ? "Guardian signature: ____________________     Head teacher: ____________________" : "অভিভাবকের স্বাক্ষর: ____________________     প্রধান শিক্ষকের স্বাক্ষর: ____________________", Margin = new Thickness(0, 35, 0, 15), FontSize = 13 });
+        scroll.Content = body; root.Children.Add(scroll); Content = root;
+    }
+
+    private string SchoolTitle()
+    {
+        var info = SchoolSettingsService.Get();
+        return _english ? (string.IsNullOrWhiteSpace(info.NameEn) ? info.NameBn : info.NameEn) : (string.IsNullOrWhiteSpace(info.NameBn) ? info.NameEn : info.NameBn);
+    }
+    private static Button MakeButton(string text, Action action)
+    {
+        var b = new Button { Content = text, Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(4), MinWidth = 76 };
+        b.Click += (_, _) => action(); return b;
+    }
+    private static void AddSection(Panel p, string title) => p.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.Bold, Foreground = System.Windows.Media.Brushes.SteelBlue, Margin = new Thickness(0, 16, 0, 7) });
+    private static void AddRow(Panel p, string label, string value)
+    {
+        var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) }); grid.ColumnDefinitions.Add(new ColumnDefinition());
+        grid.Children.Add(new TextBlock { Text = label, FontWeight = FontWeights.SemiBold, Padding = new Thickness(5), TextWrapping = TextWrapping.Wrap });
+        var v = new TextBlock { Text = string.IsNullOrWhiteSpace(value) ? "—" : value, Padding = new Thickness(5), TextWrapping = TextWrapping.Wrap }; Grid.SetColumn(v, 1); grid.Children.Add(v);
+        p.Children.Add(new Border { BorderBrush = System.Windows.Media.Brushes.Gainsboro, BorderThickness = new Thickness(0, 0, 0, 1), Child = grid });
+    }
+    public void PrintProfile()
+    {
+        var dlg = new PrintDialog(); if (dlg.ShowDialog() == true) dlg.PrintVisual(Content as System.Windows.Media.Visual ?? this, Title);
+    }
+    public void ExportHtml()
+    {
+        var dlg = new SaveFileDialog { Filter = "HTML file (*.html)|*.html", FileName = $"Student_{_student.Id}_{Safe(_student.Name)}.html" };
+        if (dlg.ShowDialog() != true) return;
+        string E(string? s) => WebUtility.HtmlEncode(s ?? "");
+        var info = SchoolSettingsService.Get();
+        var sb = new StringBuilder("<!doctype html><html lang='bn'><meta charset='utf-8'><title>Student profile</title><style>body{font-family:Arial,sans-serif;margin:35px;color:#172b4d}h1,h2{text-align:center}table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #ddd}td:first-child{font-weight:bold;width:30%}</style><body>");
+        sb.Append($"<h1>{E(_english ? info.NameEn : info.NameBn)}</h1><h2>{E(_english ? "Student information" : "শিক্ষার্থীর তথ্য")}</h2><table>");
+        void Row(string a,string b) => sb.Append($"<tr><td>{E(a)}</td><td>{E(b)}</td></tr>");
+        Row(_english?"Name":"নাম", _english?(_student.NameEn==""?_student.NameBn:_student.NameEn):(_student.NameBn==""?_student.NameEn:_student.NameBn));
+        Row(_english?"Class / Section / Roll":"শ্রেণি / শাখা / রোল",$"{_student.ClassName} / {_student.Section} / {_student.Roll}");
+        Row(_english?"Group":"গ্রুপ",_student.GroupName); Row(_english?"Gender":"লিঙ্গ",_student.Gender); Row(_english?"Blood group":"রক্তের গ্রুপ",_student.BloodGroup); Row(_english?"Date of birth":"জন্মতারিখ",_student.DateOfBirth); Row(_english?"Birth registration / NID":"জন্ম নিবন্ধন / NID",_student.BirthOrNidNumber);
+        Row(_english?"Father":"পিতা",_student.FatherNameBn+" "+_student.FatherNameEn); Row(_english?"Mother":"মাতা",_student.MotherNameBn+" "+_student.MotherNameEn); Row(_english?"Father mobile":"পিতার মোবাইল",_student.FatherMobile); Row(_english?"Mother mobile":"মাতার মোবাইল",_student.MotherMobile); Row(_english?"Address":"ঠিকানা",_english?_student.AddressEn:_student.AddressBn); Row(_english?"Previous school":"পূর্ববর্তী বিদ্যালয়",_student.PreviousSchool); Row(_english?"Previous class":"পূর্ববর্তী শ্রেণি",_student.PreviousClass); Row(_english?"Previous result":"পূর্ববর্তী ফলাফল",_student.PreviousResult); Row(_english?"Admission date":"ভর্তির তারিখ",_student.AdmissionDate);
+        sb.Append("</table><p style='margin-top:60px'>Guardian signature: ____________________ &nbsp;&nbsp; Head teacher: ____________________</p></body></html>");
+        File.WriteAllText(dlg.FileName, sb.ToString(), Encoding.UTF8);
+        MessageBox.Show(_english ? "Student profile exported." : "শিক্ষার্থীর তথ্য ডাউনলোড হয়েছে।");
+    }
+    private static string Safe(string s) => string.Concat(s.Where(char.IsLetterOrDigit)).Trim() is { Length: > 0 } x ? x : "student";
+}
