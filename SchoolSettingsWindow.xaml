@@ -1,0 +1,17 @@
+<Window x:Class="SchoolManagementSystem.SchoolSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="বিদ্যালয়ের তথ্য / School Information" Height="690" Width="760"
+        WindowStartupLocation="CenterOwner" Background="#F4F7FB">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="28">
+        <TextBlock Text="বিদ্যালয়ের তথ্য / School Information" FontSize="24" FontWeight="SemiBold" Foreground="#1C2D45" Margin="4,0,4,18"/>
+        <TextBlock Text="বিদ্যালয়ের নাম (বাংলা)"/><TextBox x:Name="NameBnBox"/>
+        <TextBlock Text="School Name (English)"/><TextBox x:Name="NameEnBox"/>
+        <TextBlock Text="ঠিকানা (বাংলা)"/><TextBox x:Name="AddressBnBox" AcceptsReturn="True" Height="62" TextWrapping="Wrap"/>
+        <TextBlock Text="Address (English)"/><TextBox x:Name="AddressEnBox" AcceptsReturn="True" Height="62" TextWrapping="Wrap"/>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="মোবাইল নম্বর"/><TextBox x:Name="MobileBox"/></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="ইমেইল"/><TextBox x:Name="EmailBox"/></StackPanel></Grid>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="EIIN"/><TextBox x:Name="EiinBox"/></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="বিদ্যালয় কোড"/><TextBox x:Name="CodeBox"/></StackPanel></Grid>
+        <TextBlock Text="বিদ্যালয়ের লোগো"/><DockPanel><TextBox x:Name="LogoPathBox" IsReadOnly="True"/><Button Content="ছবি নির্বাচন" Click="BrowseLogo_Click"/></DockPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0"><Button Content="বাতিল" Click="Cancel_Click"/><Button Content="সংরক্ষণ" Click="Save_Click" Background="#2457A7" Foreground="White"/></StackPanel>
+    </StackPanel></ScrollViewer>
+</Window>
