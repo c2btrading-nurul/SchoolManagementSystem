@@ -83,8 +83,21 @@ public partial class MainWindow : Window
         var dialog = new StudentEntryWindow { Owner = this };
         if (dialog.ShowDialog() == true)
         {
-            StudentService.Add(dialog.Student);
-            RefreshStudents();
+            try { StudentService.Save(dialog.Student); RefreshStudents(); }
+            catch (Exception ex) { MessageBox.Show("শিক্ষার্থীর তথ্য সংরক্ষণ করা যায়নি।\n" + ex.Message, "ত্রুটি", MessageBoxButton.OK, MessageBoxImage.Error); }
+        }
+    }
+
+    private void EditStudent_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is null) return;
+        var student = StudentService.GetById(Convert.ToInt32(button.Tag));
+        if (student is null) return;
+        var dialog = new StudentEntryWindow(student) { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            try { StudentService.Save(dialog.Student); RefreshStudents(); }
+            catch (Exception ex) { MessageBox.Show("তথ্য হালনাগাদ করা যায়নি।\n" + ex.Message, "ত্রুটি", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
     }
 
