@@ -40,6 +40,11 @@ public partial class MainWindow : Window
         PlaceholderTitle.Text = PageTitle.Text + " — পরবর্তী ধাপে যুক্ত হবে";
         if (page == "Students") RefreshStudents();
         if (page == "Exams") RefreshExams();
+        if (page == "Settings")
+        {
+            var settings = new SchoolSettingsWindow { Owner = this };
+            settings.ShowDialog();
+        }
     }
 
     private void RefreshStudents()
