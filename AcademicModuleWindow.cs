@@ -144,7 +144,7 @@ public sealed class AcademicModuleWindow : Window
         var student = StudentService.GetById(row.StudentId) ?? throw new InvalidOperationException("Student not found");
         var info = SchoolSettingsService.Get();
         var marks = AcademicService.GetMarks(exam.Id).Where(x => x.StudentId == student.Id && x.SubjectName != "").ToList();
-        string lines = string.Join("", marks.Select(x => $"<tr><td>{Html(x.SubjectName)}</td><td>{x.Marks:0.##}</td><td>{x.FullMark:0.##}</td><td>{x.Marks >= x.FullMark * .33 ? T("উত্তীর্ণ","Pass") : T("অনুত্তীর্ণ","Fail")}</td></tr>"));
+        string lines = string.Join("", marks.Select(x => $"<tr><td>{Html(x.SubjectName)}</td><td>{x.Marks:0.##}</td><td>{x.FullMark:0.##}</td><td>{(x.Marks >= x.FullMark * .33 ? T("উত্তীর্ণ","Pass") : T("অনুত্তীর্ণ","Fail"))}</td></tr>"));
         var photo = ImageData(student.PhotoPath);
         var body = SchoolHeader(info) + $"<h2>{T("নম্বরপত্র / মার্কশিট","ACADEMIC MARKSHEET")}</h2><p class='exam'>{Html(exam.DisplayName)}</p>" +
             $"{(photo == "" ? "" : $"<img class='photo' src='{photo}'>")}<table class='info'><tr><th>{T("শিক্ষার্থীর নাম","Student")}</th><td>{Html(_english ? (student.NameEn == "" ? student.NameBn : student.NameEn) : (student.NameBn == "" ? student.NameEn : student.NameBn))}</td><th>{T("রোল","Roll")}</th><td>{Html(student.Roll)}</td></tr><tr><th>{T("শ্রেণি","Class")}</th><td>{Html(student.ClassName)}</td><th>{T("শাখা","Section")}</th><td>{Html(student.Section)}</td></tr></table>" +
