@@ -78,4 +78,44 @@ public static class StudentService
         for(int i=0;i<headers.Length;i++){ws.Cell(1,i+1).Value=headers[i];ws.Cell(1,i+1).Style.Font.Bold=true;ws.Cell(1,i+1).Style.Fill.BackgroundColor=XLColor.LightBlue;}
         ws.Cell(2,1).Value="৬ষ্ঠ";ws.Cell(2,2).Value="A";ws.Cell(2,4).Value="1";ws.Cell(2,5).Value="শিক্ষার্থীর নাম";ws.Columns().AdjustToContents();wb.SaveAs(path);
     }
+
+    public static List<Student> GetArchived()
+    {
+        var items = new List<Student>();
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open();
+        using var cmd = c.CreateCommand(); cmd.CommandText = $"SELECT {SelectColumns} FROM Students WHERE IsArchived=1 AND IsDeleted=0 ORDER BY ClassName,Section,CAST(Roll AS INTEGER)";
+        using var r = cmd.ExecuteReader(); while (r.Read()) items.Add(ReadStudent(r)); return items;
+    }
+
+    public static List<Student> GetDeleted()
+    {
+        var items = new List<Student>();
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open();
+        using var cmd = c.CreateCommand(); cmd.CommandText = $"SELECT {SelectColumns} FROM Students WHERE IsDeleted=1 ORDER BY ClassName,Section,CAST(Roll AS INTEGER)";
+        using var r = cmd.ExecuteReader(); while (r.Read()) items.Add(ReadStudent(r)); return items;
+    }
+
+    public static void SetArchived(int id, bool archived)
+    {
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open(); using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE Students SET IsArchived=$v WHERE Id=$id AND IsDeleted=0"; cmd.Parameters.AddWithValue("$v", archived ? 1 : 0); cmd.Parameters.AddWithValue("$id", id); cmd.ExecuteNonQuery();
+    }
+
+    public static void SoftDelete(int id)
+    {
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open(); using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE Students SET IsDeleted=1,IsArchived=0 WHERE Id=$id"; cmd.Parameters.AddWithValue("$id", id); cmd.ExecuteNonQuery();
+    }
+
+    public static void RestoreDeleted(int id)
+    {
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open(); using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE Students SET IsDeleted=0 WHERE Id=$id"; cmd.Parameters.AddWithValue("$id", id); cmd.ExecuteNonQuery();
+    }
+
+    public static void PermanentlyDelete(int id)
+    {
+        using var c = new SqliteConnection(Database.ConnectionString); c.Open(); using var cmd = c.CreateCommand();
+        cmd.CommandText = "DELETE FROM Students WHERE Id=$id AND IsDeleted=1"; cmd.Parameters.AddWithValue("$id", id); cmd.ExecuteNonQuery();
+    }
 }
