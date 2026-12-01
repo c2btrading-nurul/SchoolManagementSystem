@@ -109,7 +109,15 @@
                             <DataGridTextColumn Header="সেকশন" Binding="{Binding Section}" Width="100"/>
                             <DataGridTextColumn Header="রোল" Binding="{Binding Roll}" Width="90"/>
                             <DataGridTextColumn Header="শিক্ষার্থীর নাম" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="বিদ্যালয়" Binding="{Binding SchoolName}" Width="220"/>
+                            <DataGridTextColumn Header="গ্রুপ" Binding="{Binding GroupName}" Width="110"/>
+                            <DataGridTextColumn Header="পিতার মোবাইল" Binding="{Binding FatherMobile}" Width="130"/>
+                            <DataGridTemplateColumn Header="কাজ" Width="105">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Edit / সম্পাদনা" Tag="{Binding Id}" Click="EditStudent_Click" Padding="7,4" Background="#E7EEF9" Foreground="#2457A7"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
