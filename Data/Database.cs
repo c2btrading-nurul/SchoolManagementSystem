@@ -29,7 +29,7 @@ public static class Database
             SchoolName TEXT NOT NULL DEFAULT '',
             NameBn TEXT NOT NULL DEFAULT '', NameEn TEXT NOT NULL DEFAULT '',
             Gender TEXT NOT NULL DEFAULT '', BloodGroup TEXT NOT NULL DEFAULT '', DateOfBirth TEXT NOT NULL DEFAULT '',
-            BirthOrNidNumber TEXT NOT NULL DEFAULT '', FatherNameBn TEXT NOT NULL DEFAULT '', FatherNameEn TEXT NOT NULL DEFAULT '',
+            BirthOrNidType TEXT NOT NULL DEFAULT 'জন্ম নিবন্ধন', BirthOrNidNumber TEXT NOT NULL DEFAULT '', FatherNameBn TEXT NOT NULL DEFAULT '', FatherNameEn TEXT NOT NULL DEFAULT '',
             MotherNameBn TEXT NOT NULL DEFAULT '', MotherNameEn TEXT NOT NULL DEFAULT '',
             AddressBn TEXT NOT NULL DEFAULT '', AddressEn TEXT NOT NULL DEFAULT '',
             FatherMobile TEXT NOT NULL DEFAULT '', MotherMobile TEXT NOT NULL DEFAULT '',
@@ -72,6 +72,7 @@ public static class Database
         EnsureColumn(connection, "Students", "Gender", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "Students", "BloodGroup", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "Students", "DateOfBirth", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "BirthOrNidType", "TEXT NOT NULL DEFAULT 'জন্ম নিবন্ধন'");
         EnsureColumn(connection, "Students", "BirthOrNidNumber", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "Students", "FatherNameBn", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "Students", "FatherNameEn", "TEXT NOT NULL DEFAULT ''");
