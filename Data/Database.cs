@@ -27,6 +27,15 @@ public static class Database
             Roll TEXT NOT NULL,
             Name TEXT NOT NULL,
             SchoolName TEXT NOT NULL DEFAULT '',
+            NameBn TEXT NOT NULL DEFAULT '', NameEn TEXT NOT NULL DEFAULT '',
+            Gender TEXT NOT NULL DEFAULT '', BloodGroup TEXT NOT NULL DEFAULT '', DateOfBirth TEXT NOT NULL DEFAULT '',
+            BirthOrNidNumber TEXT NOT NULL DEFAULT '', FatherNameBn TEXT NOT NULL DEFAULT '', FatherNameEn TEXT NOT NULL DEFAULT '',
+            MotherNameBn TEXT NOT NULL DEFAULT '', MotherNameEn TEXT NOT NULL DEFAULT '',
+            AddressBn TEXT NOT NULL DEFAULT '', AddressEn TEXT NOT NULL DEFAULT '',
+            FatherMobile TEXT NOT NULL DEFAULT '', MotherMobile TEXT NOT NULL DEFAULT '',
+            PreviousSchool TEXT NOT NULL DEFAULT '', PreviousClass TEXT NOT NULL DEFAULT '', PreviousResult TEXT NOT NULL DEFAULT '',
+            AdmissionDate TEXT NOT NULL DEFAULT '', PhotoPath TEXT NOT NULL DEFAULT '',
+            IsArchived INTEGER NOT NULL DEFAULT 0, IsDeleted INTEGER NOT NULL DEFAULT 0,
             CreatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(ClassName, Section, Roll)
         );
@@ -57,5 +66,39 @@ public static class Database
         );
         """;
         command.ExecuteNonQuery();
+        // Additive migrations keep existing student and exam records intact.
+        EnsureColumn(connection, "Students", "NameBn", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "NameEn", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "Gender", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "BloodGroup", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "DateOfBirth", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "BirthOrNidNumber", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "FatherNameBn", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "FatherNameEn", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "MotherNameBn", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "MotherNameEn", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "AddressBn", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "AddressEn", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "FatherMobile", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "MotherMobile", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "PreviousSchool", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "PreviousClass", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "PreviousResult", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "AdmissionDate", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "PhotoPath", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "Students", "IsArchived", "INTEGER NOT NULL DEFAULT 0");
+        EnsureColumn(connection, "Students", "IsDeleted", "INTEGER NOT NULL DEFAULT 0");
+    }
+
+    private static void EnsureColumn(SqliteConnection connection, string table, string column, string definition)
+    {
+        using var check = connection.CreateCommand();
+        check.CommandText = $"PRAGMA table_info({table})";
+        using var reader = check.ExecuteReader();
+        while (reader.Read()) if (reader.GetString(1).Equals(column, StringComparison.OrdinalIgnoreCase)) return;
+        reader.Close();
+        using var alter = connection.CreateCommand();
+        alter.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} {definition}";
+        alter.ExecuteNonQuery();
     }
 }
