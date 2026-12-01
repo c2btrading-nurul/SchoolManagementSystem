@@ -16,21 +16,22 @@
                     <TextBlock Text="School Management" FontSize="13" Foreground="#B8C7E0"/>
                 </StackPanel>
                 <StackPanel>
-                    <Button Content="▦   Dashboard" Tag="Dashboard" Click="Navigate_Click"
+                    <Button Content="▦   ড্যাশবোর্ড" Tag="Dashboard" Click="Navigate_Click"
                             Background="#2B4771" Foreground="White" HorizontalContentAlignment="Left"/>
-                    <Button Content="♙   শিক্ষার্থী / Students" Tag="Students" Click="Navigate_Click"
+                    <Button Content="♙   শিক্ষার্থী ব্যবস্থাপনা" Tag="Students" Click="Navigate_Click"
                             Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
-                    <Button Content="▤   শ্রেণি ও বিষয় / Classes" Tag="Classes" Click="Navigate_Click"
+                    <Button Content="▤   শ্রেণি ব্যবস্থাপনা" Tag="Classes" Click="Navigate_Click"
                             Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
-                    <Button Content="▣   পরীক্ষা / Examinations" Tag="Exams" Click="Navigate_Click"
+                    <Button Content="▣   পরীক্ষা ব্যবস্থাপনা" Tag="Exams" Click="Navigate_Click"
                             Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
-                    <Button Content="▧   নম্বর এন্ট্রি / Marks" Tag="Marks" Click="Navigate_Click"
+                    <Button Content="▧   প্রবেশপত্র ব্যবস্থাপনা" Tag="AdmitCards" Click="Navigate_Click" Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
+                    <Button Content="▧   নম্বর এন্ট্রি" Tag="Marks" Click="Navigate_Click"
                             Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
-                    <Button Content="▤   মার্কশিট / Marksheet" Tag="Marksheet" Click="Navigate_Click"
+                    <Button Content="▤   মার্কশিট" Tag="Marksheet" Click="Navigate_Click"
                             Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
-                    <Button Content="🏆   ফলাফল / Results" Tag="Results" Click="Navigate_Click"
+                    <Button Content="🏆   ফলাফল" Tag="Results" Click="Navigate_Click"
                             Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
-                    <Button Content="⚙   সেটিংস / Settings" Tag="Settings" Click="Navigate_Click"
+                    <Button Content="⚙   সেটিংস" Tag="Settings" Click="Navigate_Click"
                             Background="Transparent" Foreground="White" HorizontalContentAlignment="Left"/>
                 </StackPanel>
                 <TextBlock DockPanel.Dock="Bottom" Text="Offline Edition  •  v1.0"
@@ -50,13 +51,9 @@
                     <TextBlock x:Name="PageSubtitle" Text="বিদ্যালয়ের একীভূত ব্যবস্থাপনা"
                                Foreground="#718096" Margin="0,5,0,0"/>
                 </StackPanel>
-                <ComboBox x:Name="LanguageBox" Width="145" Height="34" SelectedIndex="0"
-                          DockPanel.Dock="Right" VerticalAlignment="Center"
-                          SelectionChanged="LanguageBox_SelectionChanged">
-                    <ComboBoxItem Content="বাংলা + English"/>
-                    <ComboBoxItem Content="বাংলা"/>
-                    <ComboBoxItem Content="English"/>
-                </ComboBox>
+                <Button x:Name="LanguageToggle" Content="English" Width="120" Height="36"
+                        DockPanel.Dock="Right" VerticalAlignment="Center" Click="LanguageToggle_Click"
+                        Background="White" Foreground="#2457A7" BorderBrush="#C8D4E4"/>
             </DockPanel>
 
             <Grid Grid.Row="1">
@@ -108,15 +105,22 @@
                             <DataGridTextColumn Header="শ্রেণি" Binding="{Binding ClassName}" Width="100"/>
                             <DataGridTextColumn Header="সেকশন" Binding="{Binding Section}" Width="100"/>
                             <DataGridTextColumn Header="রোল" Binding="{Binding Roll}" Width="90"/>
-                            <DataGridTextColumn Header="শিক্ষার্থীর নাম" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTemplateColumn Header="শিক্ষার্থীর নাম" Width="*">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <Button Content="{Binding Name}" Tag="{Binding Id}" Click="ViewStudent_Click" Background="Transparent" BorderThickness="0" Foreground="#2457A7" HorizontalContentAlignment="Left" Padding="2"/>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTextColumn Header="গ্রুপ" Binding="{Binding GroupName}" Width="110"/>
                             <DataGridTextColumn Header="পিতার মোবাইল" Binding="{Binding FatherMobile}" Width="130"/>
-                            <DataGridTemplateColumn Header="কাজ" Width="105">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button Content="Edit / সম্পাদনা" Tag="{Binding Id}" Click="EditStudent_Click" Padding="7,4" Background="#E7EEF9" Foreground="#2457A7"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
+                            <DataGridTemplateColumn Header="কাজ" Width="220">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="◉" ToolTip="View" Tag="{Binding Id}" Click="ViewStudent_Click" Padding="8,4" Margin="2"/>
+                                        <Button Content="✎" ToolTip="Edit" Tag="{Binding Id}" Click="EditStudent_Click" Padding="8,4" Margin="2"/>
+                                        <Button Content="⬇" ToolTip="Download" Tag="{Binding Id}" Click="DownloadStudent_Click" Padding="8,4" Margin="2"/>
+                                        <Button Content="▣" ToolTip="Print" Tag="{Binding Id}" Click="PrintStudent_Click" Padding="8,4" Margin="2"/>
+                                    </StackPanel>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
