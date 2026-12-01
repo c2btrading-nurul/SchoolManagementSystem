@@ -64,6 +64,38 @@ public static class Database
             FOREIGN KEY(ExamId) REFERENCES Exams(Id) ON DELETE CASCADE,
             UNIQUE(ExamId, Grade)
         );
+        CREATE TABLE IF NOT EXISTS ClassSubjects (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ClassName TEXT NOT NULL,
+            GroupName TEXT NOT NULL DEFAULT '',
+            SubjectName TEXT NOT NULL,
+            SubjectCode TEXT NOT NULL DEFAULT '',
+            FullMark REAL NOT NULL DEFAULT 100,
+            PassMark REAL NOT NULL DEFAULT 33,
+            IsOptional INTEGER NOT NULL DEFAULT 0,
+            UNIQUE(ClassName, GroupName, SubjectName)
+        );
+        CREATE TABLE IF NOT EXISTS ExamMarks (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ExamId INTEGER NOT NULL,
+            StudentId INTEGER NOT NULL,
+            SubjectName TEXT NOT NULL,
+            Marks REAL NOT NULL,
+            FullMark REAL NOT NULL DEFAULT 100,
+            UNIQUE(ExamId, StudentId, SubjectName),
+            FOREIGN KEY(ExamId) REFERENCES Exams(Id) ON DELETE CASCADE,
+            FOREIGN KEY(StudentId) REFERENCES Students(Id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS AdmitCardDetails (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ExamId INTEGER NOT NULL UNIQUE,
+            ExamDate TEXT NOT NULL DEFAULT '',
+            ExamTime TEXT NOT NULL DEFAULT '',
+            RoomNumber TEXT NOT NULL DEFAULT '',
+            SeatInfo TEXT NOT NULL DEFAULT '',
+            Instructions TEXT NOT NULL DEFAULT '',
+            FOREIGN KEY(ExamId) REFERENCES Exams(Id) ON DELETE CASCADE
+        );
         """;
         command.ExecuteNonQuery();
         // Additive migrations keep existing student and exam records intact.
