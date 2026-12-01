@@ -42,6 +42,12 @@ public partial class MainWindow : Window
             var settings = new SchoolSettingsWindow { Owner = this };
             if (settings.ShowDialog() == true) ApplyLanguage();
         }
+        else if (page is "Classes" or "AdmitCards" or "Marks" or "Results" or "Marksheet")
+        {
+            // Open the actual module window instead of leaving the navigation item on a placeholder.
+            var module = new AcademicModuleWindow(page, _english) { Owner = this };
+            module.ShowDialog();
+        }
     }
 
     private string PageName(string page) => page switch
@@ -174,5 +180,27 @@ public partial class MainWindow : Window
     {
         var dialog = new SaveFileDialog { Filter = "Excel Workbook (*.xlsx)|*.xlsx", FileName = "Student_Import_Template.xlsx" }; if (dialog.ShowDialog() != true) return;
         StudentService.CreateTemplate(dialog.FileName); MessageBox.Show(_english ? "Excel template created." : "Excel Template তৈরি হয়েছে।");
+    }
+
+    private void StudentArchive_Click(object sender, RoutedEventArgs e)
+    {
+        new StudentArchiveWindow(_english) { Owner = this }.ShowDialog();
+        RefreshStudents();
+    }
+
+    private void ArchiveStudent_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button b || b.Tag is null) return;
+        int id = Convert.ToInt32(b.Tag);
+        if (MessageBox.Show(_english ? "Move this student to archive?" : "শিক্ষার্থীকে আর্কাইভে পাঠাবেন?", Title, MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+        { StudentService.SetArchived(id, true); RefreshStudents(); }
+    }
+
+    private void DeleteStudent_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button b || b.Tag is null) return;
+        int id = Convert.ToInt32(b.Tag);
+        if (MessageBox.Show(_english ? "Move this student to Recycle Bin?" : "শিক্ষার্থীকে রিসাইকেল বিনে পাঠাবেন?", Title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+        { StudentService.SoftDelete(id); RefreshStudents(); }
     }
 }
