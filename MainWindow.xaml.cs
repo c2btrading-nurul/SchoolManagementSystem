@@ -155,7 +155,7 @@ public partial class MainWindow : Window
     {
         var s = GetStudentFromSender(sender); if (s is null) return;
         var window = new StudentDetailsWindow(s, _english, () => EditStudentById(s.Id)) { Owner = this };
-        window.ExportHtml();
+        window.ExportPdf();
     }
     private void PrintStudent_Click(object sender, RoutedEventArgs e)
     {
