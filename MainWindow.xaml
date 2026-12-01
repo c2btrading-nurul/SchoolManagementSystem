@@ -10,12 +10,12 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
-            <DockPanel>
+            <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Top" Margin="20,24,16,25">
                     <TextBlock Text="SMS" FontSize="28" FontWeight="Bold" Foreground="White"/>
                     <TextBlock Text="School Management" FontSize="13" Foreground="#B8C7E0"/>
                 </StackPanel>
-                <StackPanel>
+                <StackPanel DockPanel.Dock="Top">
                     <Button Content="▦   ড্যাশবোর্ড" Tag="Dashboard" Click="Navigate_Click"
                             Background="#2B4771" Foreground="White" HorizontalContentAlignment="Left"/>
                     <Button Content="♙   শিক্ষার্থী ব্যবস্থাপনা" Tag="Students" Click="Navigate_Click"
@@ -44,15 +44,15 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <DockPanel Margin="0,0,0,22">
-                <StackPanel>
+            <DockPanel Margin="0,0,0,22" LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left">
                     <TextBlock x:Name="PageTitle" Text="Dashboard" FontSize="27"
                                FontWeight="SemiBold" Foreground="#1C2D45"/>
                     <TextBlock x:Name="PageSubtitle" Text="বিদ্যালয়ের একীভূত ব্যবস্থাপনা"
                                Foreground="#718096" Margin="0,5,0,0"/>
                 </StackPanel>
                 <Button x:Name="LanguageToggle" Content="English" Width="120" Height="36"
-                        DockPanel.Dock="Right" VerticalAlignment="Center" Click="LanguageToggle_Click"
+                        DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" Click="LanguageToggle_Click"
                         Background="White" Foreground="#2457A7" BorderBrush="#C8D4E4"/>
             </DockPanel>
 
